@@ -4,5 +4,6 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
+RUN chmod +x web-entrypoint.sh
 ENV PORT=8080
-CMD npm run preview -- --host 0.0.0.0 --port ${PORT:-8080}
+CMD ["./web-entrypoint.sh"]

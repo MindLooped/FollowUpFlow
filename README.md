@@ -148,7 +148,7 @@ VITE_API_URL=https://followupflow-api.up.railway.app/api
 5. Generate a public domain with target port `8080`.
 6. Set the API service's `CLIENT_ORIGIN` to this frontend domain and redeploy the API.
 
-Vite bakes `VITE_API_URL` into the JavaScript at build time, so changing it later requires a new frontend deployment.
+The web Dockerfile writes `VITE_API_URL` into `/config.js` at container startup, so changing the Railway variable only requires a redeploy of the frontend service. Vite's build-time value is still used for local development and Vercel.
 
 ### Vercel alternative
 

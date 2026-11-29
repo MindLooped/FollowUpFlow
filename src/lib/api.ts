@@ -9,7 +9,8 @@ export function setAccessToken(token: string | null): void {
   else localStorage.removeItem(TOKEN_KEY)
 }
 
-const configuredBase = (import.meta.env.VITE_API_URL as string | undefined)?.trim()
+const runtimeBase = typeof window !== 'undefined' ? window.__FOLLOWUPFLOW_API_URL__?.trim() : undefined
+const configuredBase = runtimeBase || (import.meta.env.VITE_API_URL as string | undefined)?.trim()
 const localHosts = ['localhost', '127.0.0.1', '::1']
 const isLocal = typeof window !== 'undefined' && localHosts.includes(window.location.hostname)
 const API_BASE = (configuredBase || (isLocal ? `${window.location.protocol}//${window.location.hostname}:5000/api` : `${window.location.origin}/api`)).replace(/\/+$/, '')
