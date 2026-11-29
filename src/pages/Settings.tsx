@@ -51,7 +51,7 @@ export default function Settings({ settings }: { settings: ServerSettings | null
           </div>
           <dl className="mt-5 divide-y divide-slate-100 text-sm">
             <StatusRow label="Database" value={settings?.database === 'sqlite' ? 'SQLite (local demo)' : settings?.database || 'Loading…'} icon={<Database className="h-4 w-4" />} />
-            <StatusRow label="Authentication" value={settings?.auth_required ? 'Bearer token required' : 'Demo mode (open access)'} icon={<Lock className="h-4 w-4" />} />
+            <StatusRow label="Authentication" value={settings?.auth_required ? 'Bearer token required' : settings ? 'Demo mode (open access)' : 'Connecting…'} icon={<Lock className="h-4 w-4" />} />
             <StatusRow label="REST API" value={apiBaseUrl} icon={<PlugZap className="h-4 w-4" />} />
             <StatusRow label="MCP endpoint" value={mcpUrl} icon={<PlugZap className="h-4 w-4" />} />
           </dl>
@@ -94,7 +94,7 @@ export default function Settings({ settings }: { settings: ServerSettings | null
         <div className="p-6">
           <pre className="scrollbar-thin overflow-x-auto rounded-xl bg-slate-950 p-5 text-xs leading-6 text-slate-100">{snippet}</pre>
           <ol className="mt-5 list-decimal space-y-2 pl-5 text-sm text-slate-600">
-            <li>Deploy the MCP service on Render and set <code className="rounded bg-slate-100 px-1 py-0.5">MCP_ALLOWED_HOSTS</code> to its hostname.</li>
+            <li>Deploy the MCP service on Railway and set <code className="rounded bg-slate-100 px-1 py-0.5">MCP_ALLOWED_HOSTS</code> to its hostname.</li>
             <li>Set the same <code className="rounded bg-slate-100 px-1 py-0.5">APP_ACCESS_TOKEN</code> on the API and MCP services.</li>
             <li>Ask Claude: “Add Rahul from ABC Technologies, website project worth Rs. 50,000, and follow up in three days.”</li>
             <li>Claude calls <code className="rounded bg-slate-100 px-1 py-0.5">create_client</code> then <code className="rounded bg-slate-100 px-1 py-0.5">create_followup</code>; refresh any page to see the records.</li>

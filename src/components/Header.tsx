@@ -25,7 +25,7 @@ export default function Header({ page, onRefresh, refreshing, authRequired }: He
             <PlugZap className="h-3.5 w-3.5" /> MCP ready
           </span>
           <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 md:inline-flex">
-            <Check className="h-3.5 w-3.5 text-indigo-500" /> {authRequired ? 'Protected' : 'Demo mode'}
+            <Check className="h-3.5 w-3.5 text-indigo-500" /> {authRequired === undefined ? 'Connecting…' : authRequired ? 'Protected' : 'Demo mode'}
           </span>
           {onRefresh && (
             <button type="button" className="btn-secondary px-3 py-2" onClick={onRefresh} disabled={refreshing} aria-label="Refresh data">

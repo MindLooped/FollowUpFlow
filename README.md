@@ -9,11 +9,11 @@ Browser (React / Vite / Tailwind)
         |
         | REST + Bearer token
         v
-Flask API (Render)
+Flask API (Railway)
         |
         | psycopg 3 / SQL
         v
-Supabase PostgreSQL  <----  Python MCP server (Render, Streamable HTTP)
+Supabase PostgreSQL  <----  Python MCP server (Railway, Streamable HTTP)
                                       ^
                                       |
                                    Claude
@@ -29,7 +29,7 @@ Both the REST API and the MCP server call the same `backend/service.py` layer an
 - Activity log for every manual and MCP action.
 - Eight MCP tools over Streamable HTTP with optional Bearer-token protection.
 - Optional local SQLite demo database; production uses Supabase PostgreSQL.
-- Deployment configuration for Vercel (frontend), Render (API + MCP) and Supabase (database).
+- Deployment configuration for Vercel (frontend), Railway (API + MCP) and Supabase (database).
 
 ## 1. Local development
 
@@ -86,27 +86,29 @@ The tests start temporary SQLite databases and a temporary MCP server; they neve
 
 1. Create a Supabase project.
 2. Open **SQL Editor**, paste all of `supabase/schema.sql`, and run it. This creates `clients`, `followups`, `activity_logs`, indexes, update triggers and row level security.
-3. On the project page, click **Connect → Session pooler → URI** and copy the URI. Replace the password placeholder with your database password. Session pooler is correct for persistent backends like Render; transaction pooler is for serverless/edge runtimes.
-4. Use that URI as `DATABASE_URL` on **both** Render services. Example shape:
+3. On the project page, click **Connect → Session pooler → URI** and copy the URI. Replace the password placeholder with your database password. Session pooler is correct for persistent backends like Railway; transaction pooler is for serverless/edge runtimes.
+4. Use that URI as `DATABASE_URL` on **both** Railway services. Example shape:
 
 ```text
 postgresql://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:5432/postgres?sslmode=require
 ```
 
-Never put this value in the frontend, in `vercel.json`, in `render.yaml`, or in source control. The app's SQL is parameterised, and public/anon access is not granted on the tables.
+Never put this value in the frontend, in `vercel.json`, in any deployment config, or in source control. The app's SQL is parameterised, and public/anon access is not granted on the tables.
 
-## 3. Deploy the backend and MCP server on Render
+## 3. Deploy the backend and MCP server on Railway
 
-`render.yaml` defines two Python web services. You can deploy it as a Blueprint or create the services manually with these settings.
+Railway uses two web services created from the same GitHub repository. The root `requirements.txt` and `nixpacks.toml` make the mixed Node/Python repository install both toolchains; each service still needs its own Start Command. Generate a public domain for each service with target port `8080`; the start commands bind to Railway's injected `$PORT`.
 
 ### API service: `followupflow-api`
 
 | Setting | Value |
 | --- | --- |
-| Build command | `pip install -r backend/requirements.txt` |
+| Repository | `MindLooped/FollowUpFlow` |
+| Branch | `main` |
+| Root directory | repository root |
 | Start command | `gunicorn backend.app:app --bind 0.0.0.0:$PORT --workers 1 --timeout 120` |
-| Health check | `/api/health` |
-| `PYTHON_VERSION` | `3.13.0` |
+| Health URL | `/api/health` |
+| `RAILPACK_PYTHON_VERSION` | `3.13` |
 | `DEMO_MODE` | `false` |
 | `APP_ACCESS_TOKEN` | long random secret, e.g. `openssl rand -hex 32` |
 | `DATABASE_URL` | Supabase session-pooler URI |
@@ -116,32 +118,34 @@ Never put this value in the frontend, in `vercel.json`, in `render.yaml`, or in 
 
 | Setting | Value |
 | --- | --- |
-| Build command | `pip install -r backend/requirements.txt` |
+| Repository | `MindLooped/FollowUpFlow` |
+| Branch | `main` |
+| Root directory | repository root |
 | Start command | `uvicorn backend.mcp_server:app --host 0.0.0.0 --port $PORT` |
-| Health check | `/health` |
-| `PYTHON_VERSION` | `3.13.0` |
+| Health URL | `/health` |
+| `RAILPACK_PYTHON_VERSION` | `3.13` |
 | `DEMO_MODE` | `false` |
 | `APP_ACCESS_TOKEN` | the exact same token as the API service |
 | `DATABASE_URL` | the exact same Supabase session-pooler URI as the API service |
-| `MCP_ALLOWED_HOSTS` | `your-mcp.onrender.com,your-mcp.onrender.com:*` |
+| `MCP_ALLOWED_HOSTS` | `your-mcp.up.railway.app,your-mcp.up.railway.app:*` |
 | `MCP_ALLOWED_ORIGINS` | `https://claude.ai` for Claude's browser connector; leave empty for Claude Desktop |
 
 `MCP_ALLOWED_HOSTS` is required in production. Without it the SDK's DNS-rebinding protection rejects requests to a non-local hostname with HTTP 421. Keep the same access token on both services; otherwise the frontend and Claude will get HTTP 401.
 
-Free Render services sleep when idle, so the first request after inactivity can take a few seconds.
+Railway free/trial services sleep when idle, so the first request after inactivity can take a few seconds.
 
 ## 4. Deploy the frontend on Vercel
 
 1. Import the `followupflow` repository/folder into Vercel.
 2. Framework preset: **Vite**. Root directory: repository root.
 3. Build command: `npm run build`. Output directory: `dist`.
-4. Add an environment variable:
+4. Add this environment variable for Production, Preview and Development before building:
 
 ```text
-VITE_API_URL=https://followupflow-api.onrender.com/api
+VITE_API_URL=https://followupflow-api.up.railway.app/api
 ```
 
-5. Deploy. `vercel.json` already contains the SPA fallback rewrite.
+5. Deploy or redeploy after setting it. Vite bakes `VITE_API_URL` into the JavaScript at build time, so changing it later requires a new deployment. `vercel.json` already contains the SPA fallback rewrite.
 
 The frontend never receives `DATABASE_URL` or service-role credentials. It only stores the optional bearer token in localStorage when you enter it on the Settings page.
 
@@ -160,7 +164,7 @@ The frontend never receives `DATABASE_URL` or service-role credentials. It only 
   "mcpServers": {
     "followupflow": {
       "type": "http",
-      "url": "https://followupflow-mcp.onrender.com/mcp",
+      "url": "https://followupflow-mcp.up.railway.app/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_APP_ACCESS_TOKEN"
       }
@@ -174,7 +178,7 @@ The frontend never receives `DATABASE_URL` or service-role credentials. It only 
 
 ### Claude web / remote connector
 
-Where custom remote MCP connectors are available, add the same endpoint `https://followupflow-mcp.onrender.com/mcp` and the same bearer token. Set `MCP_ALLOWED_ORIGINS=https://claude.ai` on the MCP service so browser-originated requests and preflights are accepted. The Claude Desktop configuration above is the most deterministic option.
+Where custom remote MCP connectors are available, add the same endpoint `https://followupflow-mcp.up.railway.app/mcp` and the same bearer token. Set `MCP_ALLOWED_ORIGINS=https://claude.ai` on the MCP service so browser-originated requests and preflights are accepted. The Claude Desktop configuration above is the most deterministic option.
 
 ### Natural language example
 
@@ -247,8 +251,9 @@ See `.env.example` for a copyable template.
 | Symptom | Fix |
 | --- | --- |
 | Frontend shows “Cannot reach the API” | Check `VITE_API_URL`, redeploy Vercel, and confirm the API health route. |
+| Frontend shows “returned a non-JSON response” | `VITE_API_URL` is missing/wrong or the API URL is pointing at Vercel. Set it to the Railway API URL ending in `/api` and redeploy the frontend. |
 | HTTP 401 | The token in Settings or Claude config does not match `APP_ACCESS_TOKEN` on both services. |
-| HTTP 421 from MCP | Set `MCP_ALLOWED_HOSTS` to the exact Render hostname (with and without `:*`). |
+| HTTP 421 from MCP | Set `MCP_ALLOWED_HOSTS` to the exact Railway hostname (with and without `:*`). |
 | Browser CORS error | Add the frontend origin to `CLIENT_ORIGIN`; add `https://claude.ai` to `MCP_ALLOWED_ORIGINS` for browser MCP. |
 | Dashboard looks stale | Use the Refresh button; free-tier cold starts can delay the first response. |
 | Tools missing in Claude | Restart Claude Desktop after editing the config and approve the tools when prompted. |
