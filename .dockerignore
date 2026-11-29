@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.venv
+backend/data
+*.db
+.env
+.env.*
+backend/.env
+*.tsbuildinfo
+__pycache__

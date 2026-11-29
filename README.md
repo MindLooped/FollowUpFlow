@@ -29,7 +29,7 @@ Both the REST API and the MCP server call the same `backend/service.py` layer an
 - Activity log for every manual and MCP action.
 - Eight MCP tools over Streamable HTTP with optional Bearer-token protection.
 - Optional local SQLite demo database; production uses Supabase PostgreSQL.
-- Deployment configuration for Vercel (frontend), Railway (API + MCP) and Supabase (database).
+- Deployment configuration for Railway (frontend + API + MCP), with Vercel also supported for the frontend, and Supabase as the database.
 
 ## 1. Local development
 
@@ -97,7 +97,7 @@ Never put this value in the frontend, in `vercel.json`, in any deployment config
 
 ## 3. Deploy the backend and MCP server on Railway
 
-Railway uses two web services created from the same GitHub repository. The root `requirements.txt` and `nixpacks.toml` make the mixed Node/Python repository install both toolchains; each service still needs its own Start Command. Generate a public domain for each service with target port `8080`; the start commands bind to Railway's injected `$PORT`.
+Railway uses web services created from the same GitHub repository. The repository provides `Dockerfile.api`, `Dockerfile.mcp` and `Dockerfile.web`. Set **Settings → General → Dockerfile Path** on each service and clear any custom Start Command, because the command is baked into the Dockerfile. Generate a public domain for each service with target port `8080`.
 
 ### API service: `followupflow-api`
 
@@ -106,13 +106,12 @@ Railway uses two web services created from the same GitHub repository. The root 
 | Repository | `MindLooped/FollowUpFlow` |
 | Branch | `main` |
 | Root directory | repository root |
-| Start command | `gunicorn backend.app:app --bind 0.0.0.0:$PORT --workers 1 --timeout 120` |
+| Dockerfile Path | `Dockerfile.api` |
 | Health URL | `/api/health` |
-| `RAILPACK_PYTHON_VERSION` | `3.13` |
 | `DEMO_MODE` | `false` |
 | `APP_ACCESS_TOKEN` | long random secret, e.g. `openssl rand -hex 32` |
 | `DATABASE_URL` | Supabase session-pooler URI |
-| `CLIENT_ORIGIN` | your Vercel origin, e.g. `https://followupflow.vercel.app` |
+| `CLIENT_ORIGIN` | your frontend origin, e.g. `https://followupflow-production.up.railway.app` |
 
 ### MCP service: `followupflow-mcp`
 
@@ -121,9 +120,8 @@ Railway uses two web services created from the same GitHub repository. The root 
 | Repository | `MindLooped/FollowUpFlow` |
 | Branch | `main` |
 | Root directory | repository root |
-| Start command | `uvicorn backend.mcp_server:app --host 0.0.0.0 --port $PORT` |
+| Dockerfile Path | `Dockerfile.mcp` |
 | Health URL | `/health` |
-| `RAILPACK_PYTHON_VERSION` | `3.13` |
 | `DEMO_MODE` | `false` |
 | `APP_ACCESS_TOKEN` | the exact same token as the API service |
 | `DATABASE_URL` | the exact same Supabase session-pooler URI as the API service |
@@ -134,18 +132,27 @@ Railway uses two web services created from the same GitHub repository. The root 
 
 Railway free/trial services sleep when idle, so the first request after inactivity can take a few seconds.
 
-## 4. Deploy the frontend on Vercel
+## 4. Deploy the frontend
 
-1. Import the `followupflow` repository/folder into Vercel.
-2. Framework preset: **Vite**. Root directory: repository root.
-3. Build command: `npm run build`. Output directory: `dist`.
-4. Add this environment variable for Production, Preview and Development before building:
+### Railway
+
+1. Create a new Railway service from `MindLooped/FollowUpFlow`.
+2. Rename it to `followupflow-web`.
+3. Set **Settings → General → Dockerfile Path** to `Dockerfile.web` and clear any custom Start Command.
+4. Add this environment variable before the first build:
 
 ```text
 VITE_API_URL=https://followupflow-api.up.railway.app/api
 ```
 
-5. Deploy or redeploy after setting it. Vite bakes `VITE_API_URL` into the JavaScript at build time, so changing it later requires a new deployment. `vercel.json` already contains the SPA fallback rewrite.
+5. Generate a public domain with target port `8080`.
+6. Set the API service's `CLIENT_ORIGIN` to this frontend domain and redeploy the API.
+
+Vite bakes `VITE_API_URL` into the JavaScript at build time, so changing it later requires a new frontend deployment.
+
+### Vercel alternative
+
+Import the repository with framework preset **Vite**, root directory at repository root, build command `npm run build`, output directory `dist`, and the same `VITE_API_URL` environment variable. `vercel.json` already contains the SPA fallback rewrite.
 
 The frontend never receives `DATABASE_URL` or service-role credentials. It only stores the optional bearer token in localStorage when you enter it on the Settings page.
 
@@ -252,6 +259,7 @@ See `.env.example` for a copyable template.
 | --- | --- |
 | Frontend shows “Cannot reach the API” | Check `VITE_API_URL`, redeploy Vercel, and confirm the API health route. |
 | Frontend shows “returned a non-JSON response” | `VITE_API_URL` is missing/wrong or the API URL is pointing at Vercel. Set it to the Railway API URL ending in `/api` and redeploy the frontend. |
+| `gunicorn` or `uvicorn: command not found` | Set the Railway service Dockerfile Path to `Dockerfile.api` or `Dockerfile.mcp`, clear any custom Start Command, and redeploy. |
 | HTTP 401 | The token in Settings or Claude config does not match `APP_ACCESS_TOKEN` on both services. |
 | HTTP 421 from MCP | Set `MCP_ALLOWED_HOSTS` to the exact Railway hostname (with and without `:*`). |
 | Browser CORS error | Add the frontend origin to `CLIENT_ORIGIN`; add `https://claude.ai` to `MCP_ALLOWED_ORIGINS` for browser MCP. |
