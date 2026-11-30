@@ -145,15 +145,15 @@ export default function Clients() {
                     <td className="table-td"><p className="line-clamp-2 max-w-[240px] text-xs text-slate-600">{client.project_details || '—'}</p></td>
                     <td className="table-td">
                       <div className="flex items-center gap-2">
-                        <Badge className="bg-indigo-50 text-indigo-700 ring-indigo-200">{client.followup_count || 0} total</Badge>
+                        <Badge className="bg-forest-50 text-forest-700 ring-forest-200">{client.followup_count || 0} total</Badge>
                         {(client.pending_count || 0) > 0 && <Badge className="bg-amber-50 text-amber-700 ring-amber-200">{client.pending_count} open</Badge>}
                       </div>
                     </td>
                     <td className="table-td text-xs text-slate-500">{formatDate(client.created_at, true)}</td>
                     <td className="table-td">
                       <div className="flex justify-end gap-1">
-                        <button className="rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600" onClick={() => void view(client)} title="View details" aria-label={`View ${client.name}`}><Eye className="h-4 w-4" /></button>
-                        <button className="rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600" onClick={() => { setEditing(client); setFormOpen(true) }} title="Edit client" aria-label={`Edit ${client.name}`}><Pencil className="h-4 w-4" /></button>
+                        <button className="rounded-lg p-2 text-slate-400 transition hover:bg-forest-50 hover:text-forest-600" onClick={() => void view(client)} title="View details" aria-label={`View ${client.name}`}><Eye className="h-4 w-4" /></button>
+                        <button className="rounded-lg p-2 text-slate-400 transition hover:bg-forest-50 hover:text-forest-600" onClick={() => { setEditing(client); setFormOpen(true) }} title="Edit client" aria-label={`Edit ${client.name}`}><Pencil className="h-4 w-4" /></button>
                         <button className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" onClick={() => setDeleting(client)} title="Delete client" aria-label={`Delete ${client.name}`}><Trash2 className="h-4 w-4" /></button>
                       </div>
                     </td>

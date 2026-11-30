@@ -41,9 +41,9 @@ export function initials(name: string): string {
 }
 
 export const avatarColors = [
-  'bg-indigo-100 text-indigo-700',
-  'bg-violet-100 text-violet-700',
-  'bg-sky-100 text-sky-700',
+  'bg-forest-100 text-forest-700',
+  'bg-rust-100 text-rust-700',
+  'bg-rust-100 text-rust-700',
   'bg-emerald-100 text-emerald-700',
   'bg-amber-100 text-amber-700',
   'bg-rose-100 text-rose-700',
@@ -61,7 +61,7 @@ export const priorityClass: Record<Priority, string> = {
 }
 
 export const statusClass: Record<FollowUpStatus, string> = {
-  pending: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+  pending: 'bg-forest-50 text-forest-700 ring-forest-200',
   completed: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   overdue: 'bg-rose-50 text-rose-700 ring-rose-200',
 }

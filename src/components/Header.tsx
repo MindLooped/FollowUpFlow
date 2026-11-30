@@ -10,22 +10,26 @@ interface HeaderProps {
 
 export default function Header({ page, onRefresh, refreshing, authRequired }: HeaderProps) {
   const item = NAV_ITEMS.find((nav) => nav.id === page) || NAV_ITEMS[0]
+  const dateLabel = new Date().toLocaleDateString('en-IN', {
+    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+  })
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur-lg">
+      <div className="mx-auto flex max-w-[1280px] items-end justify-between gap-4 px-4 py-5 sm:px-6 lg:px-9">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-indigo-500">
-            FollowUpFlow <span className="text-slate-300">/</span> {item.label}
-          </div>
-          <h1 className="mt-0.5 truncate text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{item.label}</h1>
+          <p className="eyebrow">
+            Workspace <span className="mx-1.5 text-muted/50">/</span> {item.label}
+          </p>
+          <h1 className="display mt-1 truncate text-[28px] font-semibold leading-none sm:text-[34px]">{item.label}</h1>
+          <p className="mt-2 hidden text-xs font-medium text-muted sm:block">{dateLabel}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 sm:inline-flex" title="Claude connects to this app through MCP; no AI APIs run inside the app.">
-            <PlugZap className="h-3.5 w-3.5" /> MCP ready
+          <span className="hidden items-center gap-1.5 rounded-full border border-forest-200 bg-forest-50 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-forest-700 sm:inline-flex" title="Claude connects through MCP; no AI APIs run inside the app.">
+            <PlugZap className="h-3.5 w-3.5" /> MCP linked
           </span>
-          <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 md:inline-flex">
-            <Check className="h-3.5 w-3.5 text-indigo-500" /> {authRequired === undefined ? 'Connecting…' : authRequired ? 'Protected' : 'Demo mode'}
+          <span className="hidden items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-muted md:inline-flex">
+            <Check className="h-3.5 w-3.5 text-forest-600" /> {authRequired === undefined ? 'Connecting' : authRequired ? 'Protected' : 'Demo mode'}
           </span>
           {onRefresh && (
             <button type="button" className="btn-secondary px-3 py-2" onClick={onRefresh} disabled={refreshing} aria-label="Refresh data">
@@ -33,17 +37,17 @@ export default function Header({ page, onRefresh, refreshing, authRequired }: He
               <span className="hidden sm:inline">{refreshing ? 'Refreshing' : 'Refresh'}</span>
             </button>
           )}
-          <a href="#/settings" className="hidden h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm transition hover:from-indigo-700 hover:to-violet-700 sm:flex" aria-label="Open settings">
+          <a href="#/settings" className="hidden h-10 w-10 items-center justify-center rounded-xl border border-forest-700 bg-forest-700 text-sand-50 transition hover:bg-forest-800 sm:flex" aria-label="Open settings">
             <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
       </div>
-      <nav className="scrollbar-thin flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 lg:hidden">
+      <nav className="scrollbar-thin flex gap-1.5 overflow-x-auto border-t border-line/70 px-4 py-2.5 lg:hidden" aria-label="Mobile navigation">
         {NAV_ITEMS.map((nav) => {
           const Icon = nav.icon
           const active = nav.id === page
           return (
-            <a key={nav.id} href={`#/${nav.id}`} className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500 hover:bg-slate-50'}`}>
+            <a key={nav.id} href={`#/${nav.id}`} className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${active ? 'bg-forest-700 text-sand-50' : 'text-muted hover:bg-sand-100'}`}>
               <Icon className="h-3.5 w-3.5" /> {nav.label}
             </a>
           )

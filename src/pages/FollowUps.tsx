@@ -125,9 +125,9 @@ export default function FollowUps() {
                 key={value}
                 type="button"
                 onClick={() => setStatus(value)}
-                className={`rounded-xl px-3 py-2 text-xs font-semibold capitalize transition ${status === value ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                className={`rounded-xl px-3 py-2 text-xs font-semibold capitalize transition ${status === value ? 'bg-forest-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
               >
-                {value} <span className={status === value ? 'text-indigo-200' : 'text-slate-400'}>{counts[value]}</span>
+                {value} <span className={status === value ? 'text-forest-200' : 'text-slate-400'}>{counts[value]}</span>
               </button>
             ))}
           </div>
@@ -186,7 +186,7 @@ export default function FollowUps() {
                         {item.status !== 'completed' && (
                           <button className="rounded-lg p-2 text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-600 disabled:opacity-50" onClick={() => void complete(item)} disabled={busyId === item.id} title="Mark completed" aria-label={`Complete ${item.title}`}><Check className="h-4 w-4" /></button>
                         )}
-                        <button className="rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600" onClick={() => { setEditing(item); setFormOpen(true) }} title="Edit follow-up" aria-label={`Edit ${item.title}`}><Pencil className="h-4 w-4" /></button>
+                        <button className="rounded-lg p-2 text-slate-400 transition hover:bg-forest-50 hover:text-forest-600" onClick={() => { setEditing(item); setFormOpen(true) }} title="Edit follow-up" aria-label={`Edit ${item.title}`}><Pencil className="h-4 w-4" /></button>
                         <button className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" onClick={() => setDeleting(item)} title="Delete follow-up" aria-label={`Delete ${item.title}`}><Trash2 className="h-4 w-4" /></button>
                       </div>
                     </td>

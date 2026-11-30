@@ -49,7 +49,7 @@ export default function Settings({ settings }: { settings: ServerSettings | null
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="card p-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><Database className="h-5 w-5" /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-50 text-forest-600"><Database className="h-5 w-5" /></span>
             <div><h3 className="text-sm font-bold text-slate-900">Application status</h3><p className="text-xs text-slate-500">Live configuration from the Flask backend</p></div>
           </div>
           <dl className="mt-5 divide-y divide-slate-100 text-sm">
@@ -58,14 +58,14 @@ export default function Settings({ settings }: { settings: ServerSettings | null
             <StatusRow label="REST API" value={apiBaseUrl} icon={<PlugZap className="h-4 w-4" />} />
             <StatusRow label="MCP endpoint" value={mcpUrl} icon={<PlugZap className="h-4 w-4" />} />
           </dl>
-          <p className="mt-4 rounded-xl bg-indigo-50 p-3 text-xs leading-5 text-indigo-800">
+          <p className="mt-4 rounded-xl bg-forest-50 p-3 text-xs leading-5 text-forest-800">
             FollowUpFlow contains no AI SDK, chat widget or model API calls. Claude is the only AI actor; it talks to the app exclusively through the MCP tools.
           </p>
         </section>
 
         <section className="card p-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><KeyRound className="h-5 w-5" /></span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rust-50 text-rust-600"><KeyRound className="h-5 w-5" /></span>
             <div><h3 className="text-sm font-bold text-slate-900">Access token</h3><p className="text-xs text-slate-500">Used by this browser to call the protected API</p></div>
           </div>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
@@ -89,7 +89,7 @@ export default function Settings({ settings }: { settings: ServerSettings | null
       <section className="card overflow-hidden">
         <div className="flex flex-col gap-2 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900"><ShieldCheck className="h-4 w-4 text-indigo-600" /> Connect Claude through MCP</h3>
+            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900"><ShieldCheck className="h-4 w-4 text-forest-600" /> Connect Claude through MCP</h3>
             <p className="mt-1 text-xs text-slate-500">Requires Node.js 18+. Add this to Claude Desktop's <code className="rounded bg-slate-100 px-1 py-0.5">claude_desktop_config.json</code>, then restart Claude.</p>
           </div>
           <button className="btn-secondary self-start" onClick={() => void copy(snippet, 'MCP config')}><Copy className="h-4 w-4" /> Copy config</button>

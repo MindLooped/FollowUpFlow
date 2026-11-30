@@ -13,7 +13,7 @@ const ToastContext = createContext<ToastContextValue | null>(null)
 const icons: Record<ToastKind, ReactNode> = {
   success: <CheckCircle2 className="h-5 w-5 text-emerald-600" />,
   error: <AlertCircle className="h-5 w-5 text-rose-600" />,
-  info: <Info className="h-5 w-5 text-indigo-600" />,
+  info: <Info className="h-5 w-5 text-forest-600" />,
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {

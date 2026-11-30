@@ -7,10 +7,10 @@ import { formatDateTime } from '../lib/format'
 import type { Activity } from '../lib/types'
 
 const actionMeta: Record<string, { label: string; icon: typeof FileText; className: string }> = {
-  client_created: { label: 'Client created', icon: UserPlus, className: 'bg-indigo-50 text-indigo-600' },
-  client_updated: { label: 'Client updated', icon: Users, className: 'bg-violet-50 text-violet-600' },
+  client_created: { label: 'Client created', icon: UserPlus, className: 'bg-forest-50 text-forest-600' },
+  client_updated: { label: 'Client updated', icon: Users, className: 'bg-rust-50 text-rust-600' },
   client_deleted: { label: 'Client deleted', icon: Users, className: 'bg-rose-50 text-rose-600' },
-  followup_created: { label: 'Follow-up created', icon: CalendarClock, className: 'bg-sky-50 text-sky-600' },
+  followup_created: { label: 'Follow-up created', icon: CalendarClock, className: 'bg-rust-50 text-rust-600' },
   followup_updated: { label: 'Follow-up updated', icon: FileText, className: 'bg-amber-50 text-amber-600' },
   followup_completed: { label: 'Follow-up completed', icon: CheckCircle2, className: 'bg-emerald-50 text-emerald-600' },
   followup_deleted: { label: 'Follow-up deleted', icon: AlertTriangle, className: 'bg-rose-50 text-rose-600' },
@@ -79,7 +79,7 @@ export default function ActivityPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-semibold text-slate-900">{meta.label}</p>
-                      {item.client_name && <Badge className="bg-indigo-50 text-indigo-700 ring-indigo-200">{item.client_name}</Badge>}
+                      {item.client_name && <Badge className="bg-forest-50 text-forest-700 ring-forest-200">{item.client_name}</Badge>}
                       {item.followup_title && <Badge className="bg-slate-100 text-slate-600 ring-slate-200">{item.followup_title}</Badge>}
                     </div>
                     <p className="mt-1 text-sm text-slate-600">{item.description}</p>
