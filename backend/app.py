@@ -1,8 +1,9 @@
 import hmac
 import logging
+import os
 from functools import wraps
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 
 from . import service
@@ -137,6 +138,21 @@ def create_app() -> Flask:
     @require_auth
     def dashboard():
         return jsonify(service.dashboard_stats())
+
+    configured_dist_dir = os.environ.get("FRONTEND_DIST", "")
+    dist_dir = os.path.abspath(configured_dist_dir) if configured_dist_dir else ""
+    if dist_dir and os.path.isdir(dist_dir):
+        @app.get("/")
+        def frontend_index():
+            return send_from_directory(dist_dir, "index.html")
+
+        @app.get("/<path:path>")
+        def frontend_files(path: str):
+            if path.startswith("api/"):
+                raise NotFoundError("Endpoint not found")
+            if os.path.isfile(os.path.join(dist_dir, path)):
+                return send_from_directory(dist_dir, path)
+            return send_from_directory(dist_dir, "index.html")
 
     return app
 

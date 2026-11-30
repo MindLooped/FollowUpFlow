@@ -97,21 +97,21 @@ Never put this value in the frontend, in `vercel.json`, in any deployment config
 
 ## 3. Deploy the backend and MCP server on Railway
 
-Railway uses web services created from the same GitHub repository. The repository provides `Dockerfile.api`, `Dockerfile.mcp` and `Dockerfile.web`. Set **Settings → General → Dockerfile Path** on each service and clear any custom Start Command, because the command is baked into the Dockerfile. Generate a public domain for each service with target port `8080`.
+Railway uses two web services created from the same GitHub repository: the app service serves the React frontend and Flask API together, and the MCP service serves Claude tools. Set **Settings → General → Dockerfile Path** on each service and clear any custom Start Command, because the command is baked into the Dockerfile. Generate a public domain for each service with target port `8080`.
 
-### API service: `followupflow-api`
+### App service: `followupflow-web`
 
 | Setting | Value |
 | --- | --- |
 | Repository | `MindLooped/FollowUpFlow` |
 | Branch | `main` |
 | Root directory | repository root |
-| Dockerfile Path | `Dockerfile.api` |
+| Dockerfile Path | `Dockerfile.combined` |
 | Health URL | `/api/health` |
 | `DEMO_MODE` | `false` |
 | `APP_ACCESS_TOKEN` | long random secret, e.g. `openssl rand -hex 32` |
 | `DATABASE_URL` | Supabase session-pooler URI |
-| `CLIENT_ORIGIN` | your frontend origin, e.g. `https://followupflow-production.up.railway.app` |
+| `CLIENT_ORIGIN` | optional; frontend and API are same-origin |
 
 ### MCP service: `followupflow-mcp`
 
@@ -123,8 +123,8 @@ Railway uses web services created from the same GitHub repository. The repositor
 | Dockerfile Path | `Dockerfile.mcp` |
 | Health URL | `/health` |
 | `DEMO_MODE` | `false` |
-| `APP_ACCESS_TOKEN` | the exact same token as the API service |
-| `DATABASE_URL` | the exact same Supabase session-pooler URI as the API service |
+| `APP_ACCESS_TOKEN` | the exact same token as the app service |
+| `DATABASE_URL` | the exact same Supabase session-pooler URI as the app service |
 | `MCP_ALLOWED_HOSTS` | `your-mcp.up.railway.app,your-mcp.up.railway.app:*` |
 | `MCP_ALLOWED_ORIGINS` | `https://claude.ai` for Claude's browser connector; leave empty for Claude Desktop |
 
@@ -134,25 +134,17 @@ Railway free/trial services sleep when idle, so the first request after inactivi
 
 ## 4. Deploy the frontend
 
-### Railway
+The frontend is built into `Dockerfile.combined` and served by the app service. Open the app domain root to use it; API requests go to the same origin at `/api`, so `VITE_API_URL` is not required on Railway.
 
-1. Create a new Railway service from `MindLooped/FollowUpFlow`.
-2. Rename it to `followupflow-web`.
-3. Set **Settings → General → Dockerfile Path** to `Dockerfile.web` and clear any custom Start Command.
-4. Add this environment variable before the first build:
+### Vercel alternative
+
+Import the repository with framework preset **Vite**, root directory at repository root, build command `npm run build`, output directory `dist`, and this environment variable:
 
 ```text
 VITE_API_URL=https://followupflow-api.up.railway.app/api
 ```
 
-5. Generate a public domain with target port `8080`.
-6. Set the API service's `CLIENT_ORIGIN` to this frontend domain and redeploy the API.
-
-The web Dockerfile writes `VITE_API_URL` into `/config.js` at container startup, so changing the Railway variable only requires a redeploy of the frontend service. Vite's build-time value is still used for local development and Vercel.
-
-### Vercel alternative
-
-Import the repository with framework preset **Vite**, root directory at repository root, build command `npm run build`, output directory `dist`, and the same `VITE_API_URL` environment variable. `vercel.json` already contains the SPA fallback rewrite.
+`vercel.json` already contains the SPA fallback rewrite.
 
 The frontend never receives `DATABASE_URL` or service-role credentials. It only stores the optional bearer token in localStorage when you enter it on the Settings page.
 
@@ -236,10 +228,10 @@ Validation errors return HTTP 400 with a `details` object; missing records retur
 | `APP_ACCESS_TOKEN` | Flask + MCP | Shared bearer secret. When set, auth is enforced. |
 | `DATABASE_URL` | Flask + MCP | Supabase PostgreSQL connection URI. Empty selects SQLite. |
 | `SQLITE_PATH` | Flask + MCP | Local demo database path. |
-| `CLIENT_ORIGIN` | Flask | Comma-separated CORS origins for the Vercel frontend. |
+| `CLIENT_ORIGIN` | Flask | Optional CORS origins for a separately hosted frontend. |
 | `MCP_ALLOWED_HOSTS` | MCP | Comma-separated public hostname allowlist. |
 | `MCP_ALLOWED_ORIGINS` | MCP | Comma-separated browser origins/CORS allowlist. |
-| `VITE_API_URL` | Vite | Full REST base URL ending in `/api`, baked in at build time. |
+| `VITE_API_URL` | Vite | Full REST base URL ending in `/api`; optional on Railway's combined service, required for Vercel/standalone frontend. |
 
 See `.env.example` for a copyable template.
 
@@ -257,9 +249,9 @@ See `.env.example` for a copyable template.
 
 | Symptom | Fix |
 | --- | --- |
-| Frontend shows “Cannot reach the API” | Check `VITE_API_URL`, redeploy Vercel, and confirm the API health route. |
-| Frontend shows “returned a non-JSON response” | `VITE_API_URL` is missing/wrong or the API URL is pointing at Vercel. Set it to the Railway API URL ending in `/api` and redeploy the frontend. |
-| `gunicorn` or `uvicorn: command not found` | Set the Railway service Dockerfile Path to `Dockerfile.api` or `Dockerfile.mcp`, clear any custom Start Command, and redeploy. |
+| Frontend shows “Cannot reach the API” | On Railway, use `Dockerfile.combined`; for Vercel, check `VITE_API_URL` and confirm the API health route. |
+| Frontend shows “returned a non-JSON response” | The service is running `Dockerfile.web` alone. Set Dockerfile Path to `Dockerfile.combined` and redeploy; for Vercel, set `VITE_API_URL` to the Railway app URL ending in `/api`. |
+| `gunicorn` or `uvicorn: command not found` | Set the Railway service Dockerfile Path to `Dockerfile.combined` or `Dockerfile.mcp`, clear any custom Start Command, and redeploy. |
 | HTTP 401 | The token in Settings or Claude config does not match `APP_ACCESS_TOKEN` on both services. |
 | HTTP 421 from MCP | Set `MCP_ALLOWED_HOSTS` to the exact Railway hostname (with and without `:*`). |
 | Browser CORS error | Add the frontend origin to `CLIENT_ORIGIN`; add `https://claude.ai` to `MCP_ALLOWED_ORIGINS` for browser MCP. |
