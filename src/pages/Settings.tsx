@@ -17,9 +17,9 @@ export default function Settings({ settings }: { settings: ServerSettings | null
   const snippet = JSON.stringify({
     mcpServers: {
       followupflow: {
-        type: 'http',
-        url: mcpUrl,
-        headers: settings?.auth_required ? { Authorization: `Bearer ${draft || '<APP_ACCESS_TOKEN>'}` } : {},
+        command: 'npx',
+        args: ['-y', 'mcp-remote', mcpUrl, '--header', 'Authorization:${AUTH_HEADER}'],
+        env: settings?.auth_required ? { AUTH_HEADER: `Bearer ${draft || '<APP_ACCESS_TOKEN>'}` } : {},
       },
     },
   }, null, 2)
@@ -90,7 +90,7 @@ export default function Settings({ settings }: { settings: ServerSettings | null
         <div className="flex flex-col gap-2 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900"><ShieldCheck className="h-4 w-4 text-indigo-600" /> Connect Claude through MCP</h3>
-            <p className="mt-1 text-xs text-slate-500">Add this to Claude Desktop's <code className="rounded bg-slate-100 px-1 py-0.5">claude_desktop_config.json</code>, then restart Claude.</p>
+            <p className="mt-1 text-xs text-slate-500">Requires Node.js 18+. Add this to Claude Desktop's <code className="rounded bg-slate-100 px-1 py-0.5">claude_desktop_config.json</code>, then restart Claude.</p>
           </div>
           <button className="btn-secondary self-start" onClick={() => void copy(snippet, 'MCP config')}><Copy className="h-4 w-4" /> Copy config</button>
         </div>

@@ -154,7 +154,7 @@ The frontend never receives `DATABASE_URL` or service-role credentials. It only 
 
 ### Claude Desktop
 
-1. Quit Claude Desktop.
+1. Ensure Node.js 18 or newer is installed, then quit Claude Desktop.
 2. Open the config file:
    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
@@ -164,15 +164,23 @@ The frontend never receives `DATABASE_URL` or service-role credentials. It only 
 {
   "mcpServers": {
     "followupflow": {
-      "type": "http",
-      "url": "https://followupflow-mcp.up.railway.app/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_APP_ACCESS_TOKEN"
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://followupflow-mcp.up.railway.app/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer YOUR_APP_ACCESS_TOKEN"
       }
     }
   }
 }
 ```
+
+Claude Desktop's config file only accepts local stdio commands. `mcp-remote` is the supported bridge to a remote Streamable HTTP endpoint.
 
 4. Restart Claude Desktop. Confirm the eight tools are listed in the MCP/tools menu.
 5. If Claude asks for permission to run a tool, approve it.
@@ -259,7 +267,7 @@ See `.env.example` for a copyable template.
 | HTTP 421 from MCP | Set `MCP_ALLOWED_HOSTS` to the exact Railway hostname (with and without `:*`). |
 | Browser CORS error | Add the frontend origin to `CLIENT_ORIGIN`; add `https://claude.ai` to `MCP_ALLOWED_ORIGINS` for browser MCP. |
 | Dashboard looks stale | Use the Refresh button; free-tier cold starts can delay the first response. |
-| Tools missing in Claude | Restart Claude Desktop after editing the config and approve the tools when prompted. |
+| Tools missing in Claude | Use the `mcp-remote` stdio bridge config; Claude Desktop rejects `type: "http"`/`url` entries. Restart Claude and approve the tools. |
 | `no such table` | Run `supabase/schema.sql`, or delete the local SQLite file so it can be recreated. |
 
 ## Security notes
