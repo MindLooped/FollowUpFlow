@@ -12,4 +12,6 @@ COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend ./backend
 COPY --from=web /app/dist ./dist
-CMD gunicorn backend.app:app --bind 0.0.0.0:${PORT:-8080} --workers 1 --timeout 120
+COPY combined-entrypoint.sh ./combined-entrypoint.sh
+RUN chmod +x combined-entrypoint.sh
+CMD ["./combined-entrypoint.sh"]
