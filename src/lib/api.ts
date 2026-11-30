@@ -45,7 +45,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
 
   const contentType = response.headers.get('content-type') || ''
   if (!contentType.includes('application/json')) {
-    throw new ApiError(`The API at ${API_BASE} returned a non-JSON response (status ${response.status}). Check VITE_API_URL and redeploy the frontend.`, response.status)
+    throw new ApiError(`The API at ${API_BASE} returned a non-JSON response (status ${response.status}). Check the deployment URL and VITE_API_URL for a separately hosted frontend.`, response.status)
   }
 
   const payload = await response.json().catch(() => ({}))

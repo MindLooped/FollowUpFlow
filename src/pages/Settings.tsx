@@ -10,7 +10,10 @@ export default function Settings({ settings }: { settings: ServerSettings | null
   const [visible, setVisible] = useState(false)
   const { notify } = useToast()
 
-  const mcpUrl = `${apiBaseUrl.replace(/\/api$/, '')}/mcp`
+  const runtimeMcp = typeof window !== 'undefined' ? window.__FOLLOWUPFLOW_MCP_URL__?.trim() : undefined
+  const configuredMcp = runtimeMcp || (import.meta.env.VITE_MCP_URL as string | undefined)?.trim()
+  const isLocal = typeof window !== 'undefined' && ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
+  const mcpUrl = (configuredMcp || (isLocal ? `${window.location.protocol}//${window.location.hostname}:8000/mcp` : `${apiBaseUrl.replace(/\/api$/, '')}/mcp`)).replace(/\/+$/, '')
   const snippet = JSON.stringify({
     mcpServers: {
       followupflow: {

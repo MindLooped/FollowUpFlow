@@ -112,6 +112,7 @@ Railway uses two web services created from the same GitHub repository: the app s
 | `APP_ACCESS_TOKEN` | long random secret, e.g. `openssl rand -hex 32` |
 | `DATABASE_URL` | Supabase session-pooler URI |
 | `CLIENT_ORIGIN` | optional; frontend and API are same-origin |
+| `VITE_MCP_URL` | `https://your-mcp.up.railway.app/mcp` |
 
 ### MCP service: `followupflow-mcp`
 
@@ -134,7 +135,7 @@ Railway free/trial services sleep when idle, so the first request after inactivi
 
 ## 4. Deploy the frontend
 
-The frontend is built into `Dockerfile.combined` and served by the app service. Open the app domain root to use it; API requests go to the same origin at `/api`, so `VITE_API_URL` is not required on Railway.
+The frontend is built into `Dockerfile.combined` and served by the app service. Open the app domain root to use it; API requests go to the same origin at `/api`, so `VITE_API_URL` is not required on Railway. Set `VITE_MCP_URL` to the MCP service's public `/mcp` URL so the Settings page and Claude config show the correct endpoint.
 
 ### Vercel alternative
 
@@ -142,6 +143,7 @@ Import the repository with framework preset **Vite**, root directory at reposito
 
 ```text
 VITE_API_URL=https://followupflow-api.up.railway.app/api
+VITE_MCP_URL=https://followupflow-mcp.up.railway.app/mcp
 ```
 
 `vercel.json` already contains the SPA fallback rewrite.
@@ -232,6 +234,7 @@ Validation errors return HTTP 400 with a `details` object; missing records retur
 | `MCP_ALLOWED_HOSTS` | MCP | Comma-separated public hostname allowlist. |
 | `MCP_ALLOWED_ORIGINS` | MCP | Comma-separated browser origins/CORS allowlist. |
 | `VITE_API_URL` | Vite | Full REST base URL ending in `/api`; optional on Railway's combined service, required for Vercel/standalone frontend. |
+| `VITE_MCP_URL` | Vite | Full MCP endpoint ending in `/mcp`; set on the app service after the MCP service has a public domain. |
 
 See `.env.example` for a copyable template.
 
